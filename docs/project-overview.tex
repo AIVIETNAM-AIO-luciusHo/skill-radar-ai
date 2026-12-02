@@ -1,0 +1,511 @@
+% SkillRadar AI - tài liệu dự án. Biên dịch: xelatex (chạy 2 lần) trong thư mục docs/
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2.1cm,right=2.1cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Inter}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{14213D}
+\definecolor{accent}{HTML}{0F766E}
+\definecolor{accentlight}{HTML}{E6F4F1}
+\definecolor{warn}{HTML}{B45309}
+\definecolor{warnlight}{HTML}{FEF3E2}
+\definecolor{rule}{HTML}{CBD5E1}
+\definecolor{muted}{HTML}{475569}
+\definecolor{p1}{HTML}{0F766E}
+\definecolor{p2}{HTML}{1D4ED8}
+\definecolor{p3}{HTML}{7C3AED}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,shapes.geometric,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{longtable,booktabs,array,tabularx,enumitem,titlesec,fancyhdr,microtype}
+\usepackage[hidelinks,pdftitle={SkillRadar AI - Tài liệu dự án},pdfauthor={Nhóm SkillRadar AI}]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.25}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=1.2em}
+\color{ink}
+
+\titleformat{\section}{\Large\bfseries\color{ink}}{\thesection}{0.7em}{}[{\color{rule}\titlerule[0.8pt]}]
+\titleformat{\subsection}{\large\bfseries\color{accent}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\headrule}{\color{rule}\hrule width\headwidth height 0.3pt}
+\fancyhead[L]{\small\color{muted}SkillRadar AI}
+\fancyhead[R]{\small\color{muted}Tài liệu dự án · v4.0}
+\fancyfoot[C]{\small\color{muted}\thepage}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\phase}[2]{\colorbox{#1}{\strut\,\textcolor{white}{\scriptsize\bfseries #2}\,}}
+\newtcolorbox{note}[1][Ghi chú]{colback=accentlight,colframe=accent,boxrule=0.5pt,arc=2pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,title=#1,fonttitle=\bfseries\small,coltitle=white,colbacktitle=accent}
+\newtcolorbox{warnbox}[1][Cần lưu ý]{colback=warnlight,colframe=warn,boxrule=0.5pt,arc=2pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,title=#1,fonttitle=\bfseries\small,coltitle=white,colbacktitle=warn}
+
+\begin{document}
+
+% ------------------------------------------------------------------ Trang bìa
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2.2cm}
+{\color{accent}\rule{3.2cm}{3pt}}\par\vspace{14pt}
+{\fontsize{34}{38}\selectfont\bfseries SkillRadar AI}\par\vspace{8pt}
+{\Large Bot Telegram gợi ý việc làm theo CV\\ và radar thị trường lao động}\par\vspace{20pt}
+{\large\color{muted} Đề tài, thiết kế hệ thống, nhiệm vụ và lộ trình 12 tuần\\ chia thành ba giai đoạn: MVP nhỏ, MVP lớn, Nâng cao}\par
+\vfill
+\begin{tabular}{@{}ll}
+\textbf{Phiên bản} & 4.0 (02/12/2026), thay thế phạm vi trong báo cáo kỹ thuật v3.0\\
+\textbf{Thành viên} & Hồ Văn Lực (ML+QA, chủ repo) $\cdot$ Phạm Nguyễn Thanh Sơn (DA, Data Engineer)\\
+\textbf{Repository} & \code{github.com/AIVIETNAM-AIO-luciusHo/skill-radar-ai}\\
+\textbf{Chi phí hạ tầng} & 0 VND (chạy cục bộ, mã nguồn mở)
+\end{tabular}
+\vspace{1.5cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------------ 1
+\section{Tóm tắt}
+
+\textbf{SkillRadar AI} là một hệ thống đọc tin tuyển dụng ở Việt Nam, rút ra kỹ năng và mức lương có bằng chứng, rồi dùng dữ liệu đó cho hai việc:
+
+\begin{enumerate}
+\item \textbf{Bot Telegram gợi ý việc làm.} Người dùng đăng ký trong Telegram, gửi CV, bot đọc CV, so với kho tin tuyển dụng được cào mỗi ngày và đề xuất các việc phù hợp nhất để người dùng bấm vào ứng tuyển. Đây là tính năng mới, là bộ mặt của sản phẩm.
+\item \textbf{Radar thị trường.} Thống kê kỹ năng nào đang được yêu cầu nhiều, lương theo phân vị, xu hướng theo thời gian, hiển thị trên dashboard. Đây là phần nền tảng dữ liệu và cũng là phần mang giá trị nghiên cứu của đề tài.
+\end{enumerate}
+
+Hai phần dùng chung một kho dữ liệu sạch. Điểm khác biệt của dự án là \emph{dữ liệu được làm sạch kỹ trước khi dùng}: loại tin trùng và tin treo, chuẩn hóa lương, và mọi kỹ năng trích xuất đều truy ngược được về đúng đoạn văn bản gốc.
+
+\medskip
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & \textbf{Phạm vi} & \textbf{Kết quả chính}\\
+\midrule
+\phase{p1}{MVP NHỎ} Tuần 1--5 & Bot + CV cho 4 ngành: Marketing, Logistics, Thương mại điện tử, Quản trị kinh doanh & Người dùng thật đăng ký, gửi CV và nhận gợi ý có giải thích; cào hằng ngày chạy ổn định\\
+\phase{p2}{MVP LỚN} Tuần 6--9 & Mở rộng sang mọi ngành phổ thông & Gợi ý bằng embedding ngữ nghĩa, thông báo hằng ngày, dashboard radar\\
+\phase{p3}{NÂNG CAO} Tuần 10--12 & Học máy sâu và phân tích & NER Transformer, phân cụm, vòng đời kỹ năng, gợi ý nâng cấp nghề\\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------ 2
+\section{Giải thích đề tài}
+
+\subsection{Vấn đề}
+\textbf{Với người tìm việc:} có hàng nghìn tin trên nhiều trang; cùng một vị trí được đăng lặp và đăng chéo; nhiều tin treo từ lâu không còn tuyển; lương hay ghi ``thỏa thuận''. Người tìm việc phải tự đọc từng tin để biết mình có đủ điều kiện hay không.
+
+\textbf{Với người phân tích thị trường:} đếm số tin có kỹ năng X cho kết quả sai nếu không loại tin trùng, và so sánh các năm sai nếu quy mô dữ liệu khác nhau. Một câu như ``không cần kinh nghiệm Kubernetes'' vẫn bị đếm là yêu cầu Kubernetes.
+
+\subsection{Giải pháp}
+Đưa tin tuyển dụng thô qua một đường ống làm sạch và trích xuất duy nhất, rồi dùng kết quả cho cả bot lẫn dashboard. Bot cho người dùng giá trị ngay, còn dashboard và các thống kê giữ cho dự án có chiều sâu khoa học.
+
+\subsection{Hành trình người dùng}
+\begin{enumerate}
+\item \textbf{Đăng ký:} mở bot, gõ \code{/start}, đọc và đồng ý chính sách quyền riêng tư. Không cần mật khẩu hay email; bot nhận diện qua tài khoản Telegram.
+\item \textbf{Hồ sơ nhanh:} chọn ngành quan tâm, tỉnh/thành, cấp bậc, mức lương mong muốn (tùy chọn).
+\item \textbf{Nộp CV:} gửi file PDF hoặc DOCX. Bot trích xuất kỹ năng, số năm kinh nghiệm, vị trí; cho người dùng \emph{xác nhận hoặc sửa} danh sách kỹ năng; sau đó \textbf{xóa file CV}.
+\item \textbf{Nhận gợi ý:} \code{/goi\_y} trả 5 việc phù hợp nhất, mỗi việc có lý do (kỹ năng khớp, kỹ năng còn thiếu), nút mở tin gốc để ứng tuyển, nút ``Không phù hợp'' và ``Lưu''.
+\item \textbf{Nhận tin mới mỗi ngày} (tùy chọn): bot gửi các tin mới vừa được cào mà phù hợp hồ sơ.
+\item \textbf{Xóa dữ liệu:} \code{/xoa\_du\_lieu} xóa toàn bộ hồ sơ bất cứ lúc nào.
+\end{enumerate}
+
+\subsection{Phạm vi}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Thuộc phạm vi} & \textbf{Ngoài phạm vi (chủ ý)}\\
+\midrule
+Gợi ý việc, giải thích lý do, đường dẫn tới tin gốc để người dùng tự ứng tuyển & Bot tự nộp đơn thay người dùng\\
+Cào tin công khai hằng ngày, chỉ giữ các trường nghiệp vụ & Thu thập tên, số điện thoại, email của nhà tuyển dụng\\
+Chỉ lưu kỹ năng đã trích xuất từ CV & Lưu file CV hoặc nội dung CV gốc\\
+Thống kê kỹ năng và lương theo ngành & Dự đoán lương cá nhân, đảm bảo kết quả tuyển dụng\\
+Tiếng Việt và tiếng Anh & Các ngôn ngữ khác\\
+\bottomrule
+\end{tabularx}
+
+\begin{note}[Hai nhận định quan trọng đã được chủ dự án chốt]
+\textbf{Thị trường là Việt Nam} (người dùng nộp CV tiếng Việt và tìm việc tại Việt Nam), nên nguồn tin chính là các trang tuyển dụng Việt Nam. \textbf{Quyền riêng tư:} bot chỉ lưu kỹ năng trích xuất và xóa file CV ngay sau khi xử lý.
+\end{note}
+
+% ------------------------------------------------------------------ 3
+\section{Thiết kế hệ thống}
+
+\subsection{Kiến trúc tổng thể}
+Dữ liệu chảy theo ba lớp \emph{bronze $\to$ silver $\to$ gold}. Lớp bronze giữ dữ liệu thô bất biến; silver là dữ liệu đã làm sạch kèm kỹ năng trích xuất; gold là các bảng tổng hợp và chỉ mục việc làm mà bot và dashboard đọc. Toàn bộ chạy trên một máy, không cần máy chủ cơ sở dữ liệu.
+
+\begin{center}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=ink!70,fill=white,rounded corners=2pt,minimum height=10mm,minimum width=31mm,align=center,line width=0.5pt},
+  data/.style={box,fill=accentlight,draw=accent},
+  user/.style={box,fill=warnlight,draw=warn},
+  arr/.style={-{Stealth[length=2mm]},line width=0.6pt,color=ink!80},
+  lab/.style={font=\scriptsize\itshape,color=muted}]
+\node[box] (src) at (0,0) {Trang tuyển dụng VN\\[-1pt]\scriptsize TopCV, VietnamWorks,\\[-2pt]\scriptsize CareerViet, ITViec};
+\node[box] (crawl) at (4,0) {Bộ cào\\hằng ngày};
+\node[data] (bronze) at (8,0) {Bronze\\\scriptsize Parquet thô};
+\node[data] (silver) at (12,0) {Silver\\\scriptsize sạch + kỹ năng};
+\node[data] (gold) at (12,-2.4) {Gold\\\scriptsize DuckDB: mart + chỉ mục};
+\node[box] (matcher) at (8,-2.4) {Bộ gợi ý\\(Matcher)};
+\node[box] (bot) at (4,-2.4) {Bot Telegram\\\scriptsize xử lý lệnh, lịch gửi};
+\node[user] (usr) at (0,-2.4) {Người dùng\\Telegram};
+\node[box] (cv) at (4,-4.8) {Bộ đọc CV\\\scriptsize PDF/DOCX $\to$ kỹ năng};
+\node[data] (sqlite) at (8,-4.8) {SQLite\\\scriptsize hồ sơ, phản hồi};
+\node[box] (dash) at (12,-4.8) {Dashboard\\Streamlit};
+\draw[arr] (src)--(crawl); \draw[arr] (crawl)--(bronze); \draw[arr] (bronze)--(silver);
+\draw[arr] (silver)--(gold); \draw[arr] (gold)--(dash);
+\draw[arr] (gold)--(matcher); \draw[arr] (matcher)--(bot);
+\draw[arr,<->] (bot)--(usr);
+\draw[arr] (usr.south) |- (cv.west);
+\draw[arr] (cv)--(bot);
+\draw[arr,<->] (sqlite.north west) -- (bot.south east);
+\draw[arr,<->] (sqlite)--(matcher);
+\node[lab,above=1mm of crawl] {mỗi ngày (cron)};
+\node[lab,below=1mm of usr.south east,anchor=north west,xshift=2mm,yshift=-5mm] {gửi CV};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Luồng dữ liệu hằng ngày}
+Một lịch chạy (cron hoặc \code{systemd timer}) thực hiện lần lượt, mỗi bước ghi nhật ký và có thể chạy lại an toàn (idempotent):
+\begin{enumerate}[nosep]
+\item \textbf{Cào:} lấy tin mới và tin còn mở từ từng nguồn, ghi \code{first\_seen} và \code{last\_seen}.
+\item \textbf{Làm sạch:} chuẩn hóa Unicode, loại tin rỗng, khử trùng lặp MinHash, đánh dấu tin hết hạn hoặc treo (tin biến mất khỏi nguồn hoặc quá hạn nộp).
+\item \textbf{Trích xuất:} kỹ năng kèm mức \code{REQUIRED/PREFERRED/NEGATED} và vị trí ký tự; lương chuẩn hóa.
+\item \textbf{Cập nhật chỉ mục:} thêm tin mới, gỡ tin hết hạn, cập nhật các bảng thống kê.
+\item \textbf{Gợi ý chủ động:} với người dùng bật theo dõi, so tin mới với hồ sơ và gửi những tin vượt ngưỡng.
+\end{enumerate}
+Cào hằng ngày còn có lợi: chính vì có \code{first\_seen/last\_seen} nên bộ lọc tin treo hoạt động đúng, điều mà dữ liệu lịch sử tĩnh không làm được.
+
+\subsection{Luồng hội thoại của bot}
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,
+  st/.style={draw=accent,fill=accentlight,rounded corners=3pt,minimum height=9mm,minimum width=24mm,align=center,line width=0.5pt},
+  arr/.style={-{Stealth[length=2mm]},line width=0.6pt}]
+\node[st] (a) {\code{/start}\\đồng ý chính sách};
+\node[st,right=8mm of a] (b) {Hồ sơ nhanh\\ngành, nơi làm việc};
+\node[st,right=8mm of b] (c) {Gửi CV\\PDF / DOCX};
+\node[st,below=9mm of c] (d) {Xác nhận\\kỹ năng};
+\node[st,left=8mm of d] (e) {\code{/goi\_y}\\top 5 + lý do};
+\node[st,left=8mm of e] (f) {Phản hồi\\Lưu / Không hợp};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e); \draw[arr] (e)--(f);
+\draw[arr,dashed] (f.north) -- ++(0,5mm) -| (e.north);
+\end{tikzpicture}
+\end{center}
+Hai lệnh luôn dùng được: \code{/xoa\_du\_lieu} (xóa mọi dữ liệu của người dùng) và \code{/capnhat\_cv} (gửi CV mới thay hồ sơ kỹ năng cũ).
+
+\subsection{Bộ đọc CV}
+\begin{itemize}
+\item \textbf{Đầu vào:} PDF có lớp văn bản và DOCX, giới hạn dung lượng; PDF dạng ảnh quét báo lỗi thân thiện (OCR để giai đoạn Nâng cao).
+\item \textbf{Xử lý:} trích văn bản $\to$ tách mục (kinh nghiệm, học vấn, kỹ năng) $\to$ trích kỹ năng bằng từ điển ngành ở MVP nhỏ, bằng NER ở giai đoạn Nâng cao $\to$ ước lượng số năm kinh nghiệm và vị trí gần nhất.
+\item \textbf{Nguyên tắc dữ liệu:} file CV được xử lý trong bộ nhớ hoặc thư mục tạm và \textbf{xóa ngay}; nhật ký không ghi nội dung CV; chỉ danh sách kỹ năng đã được người dùng xác nhận vào hồ sơ. Họ tên, số điện thoại, email không được trích ra.
+\end{itemize}
+
+\subsection{Thuật toán gợi ý}
+Hai tầng, đơn giản trước, phức tạp sau:
+
+\textbf{Tầng 1, lọc cứng:} đúng ngành người dùng chọn, đúng khu vực, tin còn mở và không phải tin treo, cấp bậc không lệch quá một bậc, lương công bố không thấp hơn mức mong muốn quá xa (nếu có).
+
+\textbf{Tầng 2, xếp hạng:}
+\[
+\text{score}(u,j)=w_1\,\text{skill}(u,j)+w_2\,\text{sem}(u,j)+w_3\,\text{exp}(u,j)-w_4\,\text{missing}(u,j)
+\]
+trong đó $\text{skill}$ là độ phủ kỹ năng \code{REQUIRED} của tin mà hồ sơ có (trọng số IDF để kỹ năng hiếm có giá trị hơn kỹ năng phổ biến), $\text{sem}$ là độ tương đồng cosine giữa vector của CV và của tin (từ MVP lớn, dùng \code{BAAI/bge-m3} vì mô hình hỗ trợ tiếng Việt), $\text{exp}$ là mức khớp kinh nghiệm, và $\text{missing}$ phạt các kỹ năng bắt buộc còn thiếu. Ở MVP nhỏ chưa có $\text{sem}$: dùng BM25/TF-IDF làm đại diện. Các trọng số $w_i$ được chỉnh trên tập dev, không đặt tay.
+
+Mỗi gợi ý trả về \emph{lý do}: kỹ năng khớp, kỹ năng thiếu, và đoạn trong tin có chứa yêu cầu đó.
+
+\subsection{Dữ liệu tuyển dụng Việt Nam}
+\begin{itemize}
+\item \textbf{Nguồn:} các trang tuyển dụng lớn ở Việt Nam. Danh sách chính thức chốt sau bước kiểm kê ở Tuần 1, vì mỗi trang có \code{robots.txt}, điều khoản và mức chống cào khác nhau.
+\item \textbf{Quy tắc cào:} đọc \code{robots.txt}, giãn cách tối thiểu 2,5 giây kèm nhiễu ngẫu nhiên, chỉ lấy trường nghiệp vụ công khai, không thu thông tin liên hệ của nhà tuyển dụng, lưu đặc trưng đã trích xuất và liên kết tin gốc, không đăng lại nguyên văn.
+\item \textbf{Hiệu chuẩn:} dữ liệu Việt Nam được thu từ ngày bắt đầu cào, không có lịch sử nhiều năm. Vì vậy phần xu hướng chỉ thực sự có nghĩa khi đã tích lũy đủ tuần (xem mục rủi ro).
+\end{itemize}
+
+\subsection{Từ điển kỹ năng và phân ngành}
+Bộ phân loại ESCO dùng cho bản thiết kế trước chưa chắc có bản tiếng Việt (cần xác minh). Vì vậy dự án tự xây \textbf{từ điển kỹ năng theo ngành} gồm tên chuẩn, biến thể tiếng Việt và tiếng Anh, từ viết tắt (ví dụ ``SEO'', ``tối ưu công cụ tìm kiếm''; ``Incoterms''; ``Excel nâng cao''). Cách làm: khai thác cụm từ phổ biến trong tin của ngành, người duyệt tay để giữ lại, rồi bổ sung dần. Mỗi ngành bắt đầu bằng khoảng 100 kỹ năng.
+
+\subsection{Mô hình dữ liệu}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Bảng} & \textbf{Nội dung chính} & \textbf{Nơi lưu}\\
+\midrule
+\code{jobs} & \code{job\_id}, nguồn, tiêu đề, công ty, ngành, nơi làm việc, cấp bậc, lương chuẩn hóa, \code{first\_seen}, \code{last\_seen}, \code{dedup\_group\_id}, đường dẫn tin gốc & Parquet + DuckDB\\
+\code{job\_skills} & \code{job\_id}, \code{skill\_id}, \code{char\_start}, \code{char\_end}, đoạn bằng chứng, mức \code{REQUIRED/PREFERRED/NEGATED}, \code{model\_version} & Parquet + DuckDB\\
+\code{users} & mã Telegram, thời điểm đồng ý, ngôn ngữ, ngành, nơi làm việc, cấp bậc, cờ theo dõi hằng ngày & SQLite\\
+\code{user\_skills} & mã người dùng, kỹ năng đã xác nhận, số năm kinh nghiệm & SQLite\\
+\code{recommendations} & người dùng, tin, điểm, lúc gửi, phản hồi (đã xem, lưu, không hợp) & SQLite\\
+mart thống kê & Mention Rate + khoảng tin cậy Wilson, phân vị lương P25/P50/P75 & DuckDB\\
+\bottomrule
+\end{tabularx}
+
+Dùng \textbf{SQLite cho dữ liệu giao dịch của bot} (nhiều lượt ghi nhỏ, một tiến trình) và \textbf{DuckDB + Parquet cho phân tích} (đọc cột, truy vấn nhanh). Tách hai kho tránh xung đột ghi đồng thời.
+
+\subsection{Quyền riêng tư và an toàn}
+CV chứa dữ liệu cá nhân, nên đây là phần phải làm đúng từ đầu chứ không vá sau.
+\begin{itemize}
+\item \textbf{Tối thiểu hóa:} chỉ lưu mã Telegram, tùy chọn hồ sơ và danh sách kỹ năng. Không lưu file hay văn bản CV, không lưu họ tên, số điện thoại, email.
+\item \textbf{Đồng ý rõ ràng:} người dùng đọc và đồng ý chính sách ngay ở \code{/start}; lưu thời điểm đồng ý.
+\item \textbf{Quyền xóa:} \code{/xoa\_du\_lieu} xóa mọi bản ghi của người dùng, bao gồm cả lịch sử gợi ý.
+\item \textbf{Nhật ký và sao lưu:} không ghi nội dung CV vào log; bản sao lưu cơ sở dữ liệu chỉ chứa dữ liệu đã tối thiểu hóa.
+\item \textbf{Bí mật:} token bot và khóa API nằm trong \code{.env}, không đưa vào git.
+\item \textbf{Chống nhiễm lệnh:} nếu về sau dùng mô hình ngôn ngữ để đọc CV hoặc tin, coi văn bản là dữ liệu không đáng tin, ép đầu ra theo lược đồ JSON, không để văn bản trong CV điều khiển hành vi.
+\item \textbf{Pháp lý:} dự án cần đối chiếu với quy định bảo vệ dữ liệu cá nhân của Việt Nam (Nghị định 13/2023/NĐ-CP và luật bảo vệ dữ liệu cá nhân mới). Nội dung và hiệu lực cụ thể cần được xác minh với văn bản chính thức trước khi mở bot cho người dùng ngoài nhóm thử.
+\end{itemize}
+
+\subsection{Triển khai và công nghệ}
+Bot dùng \emph{long polling} nên không cần địa chỉ công khai hay máy chủ trả phí; bộ cào và bot chạy trên cùng một máy (WSL2). Hạn chế: máy phải bật thì bot mới trả lời, chấp nhận được ở giai đoạn thử nghiệm.
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+\textbf{Tầng} & \textbf{Công nghệ} & \textbf{Giai đoạn}\\
+\midrule
+Môi trường & Python 3.11+, \code{uv}, \code{ruff}, \code{pytest}, GitHub Actions \code{ci-ok} & MVP nhỏ\\
+Bot & \code{python-telegram-bot} (hoặc \code{aiogram}), async, long polling & MVP nhỏ\\
+Cào dữ liệu & \code{httpx}, \code{Playwright}, \code{selectolax}, lịch cron & MVP nhỏ\\
+Đọc CV & \code{pypdf} hoặc \code{pdfplumber}, \code{python-docx} & MVP nhỏ\\
+Làm sạch & \code{datasketch} (MinHash), \code{RapidFuzz}, \code{Pandera} & MVP nhỏ\\
+Trích xuất kỹ năng & \code{spaCy PhraseMatcher} + từ điển ngành & MVP nhỏ\\
+Lưu trữ & SQLite (bot), DuckDB + Polars + Parquet (phân tích) & MVP nhỏ\\
+Gợi ý ngữ nghĩa & \code{BAAI/bge-m3}, \code{numpy} hoặc \code{faiss-cpu} & MVP lớn\\
+Thống kê & \code{SciPy}, \code{statsmodels} & MVP lớn\\
+Dashboard & \code{Streamlit}, \code{Plotly} & MVP lớn\\
+NER & Transformer tiếng Việt (ví dụ PhoBERT), \code{seqeval}, ONNX & Nâng cao\\
+Phân cụm & \code{umap-learn}, \code{hdbscan}, \code{igraph}/\code{leidenalg} & Nâng cao\\
+Phục vụ & \code{FastAPI}, \code{Docker}, tùy chọn \code{Ollama} & Nâng cao\\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------ 4
+\section{Ba giai đoạn}
+
+Phạm vi tăng dần theo \emph{độ rộng ngành} rồi \emph{độ sâu mô hình}. Nguyên tắc: mỗi giai đoạn kết thúc bằng một sản phẩm chạy được và đưa cho người dùng thật thử; nếu trễ thì cắt phần cuối của giai đoạn sau, không bao giờ làm hỏng giai đoạn trước.
+
+\begin{center}
+\begin{tikzpicture}[x=0.78cm,y=0.62cm,font=\scriptsize]
+\foreach \w in {1,...,12} {\node[color=muted] at (\w-0.5,0.55) {\w};}
+\node[anchor=east,color=muted] at (0,0.55) {Tuần};
+\draw[rule] (0,0.2) -- (12,0.2);
+\fill[p1,rounded corners=2pt] (0,-0.8) rectangle (5,-0.1);
+\node[white,font=\scriptsize\bfseries] at (2.5,-0.45) {MVP nhỏ · 4 ngành};
+\fill[p2,rounded corners=2pt] (5,-1.7) rectangle (9,-1.0);
+\node[white,font=\scriptsize\bfseries] at (7,-1.35) {MVP lớn · mọi ngành};
+\fill[p3,rounded corners=2pt] (9,-2.6) rectangle (12,-1.9);
+\node[white,font=\scriptsize\bfseries] at (10.5,-2.25) {Nâng cao};
+\foreach \x/\t in {5/{v0.1.0},9/{v0.5.0},12/{v1.0.0}} {
+  \draw[ink,dashed] (\x,0.2) -- (\x,-2.7); \node[anchor=north,color=ink,font=\scriptsize\bfseries] at (\x,-2.7) {\t};}
+\end{tikzpicture}
+\end{center}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+ & \phase{p1}{MVP NHỎ} & \phase{p2}{MVP LỚN} & \phase{p3}{NÂNG CAO}\\
+\midrule\endhead
+\textbf{Tuần} & 1--5 & 6--9 & 10--12\\
+\textbf{Ngành} & Marketing, Logistics, Thương mại điện tử, Quản trị kinh doanh & Mọi ngành phổ thông (danh sách ở mục 4.2) & Như MVP lớn\\
+\textbf{Bot} & Đăng ký, nộp CV, gợi ý top 5 có lý do, phản hồi, xóa dữ liệu & Thông báo hằng ngày, cập nhật CV, CV tiếng Anh & Gợi ý nâng cấp nghề, giải thích bằng mô hình ngôn ngữ\\
+\textbf{Gợi ý} & Lọc cứng + BM25 + khớp kỹ năng & Thêm embedding \code{bge-m3}, chỉnh trọng số & Xếp hạng theo phản hồi người dùng\\
+\textbf{Trích xuất} & Từ điển + luật phủ định & Từ điển mở rộng ngành mới & NER Transformer so với baseline\\
+\textbf{Phân tích} & Thống kê vệ sinh dữ liệu & Mention Rate, phân vị lương, dashboard & Phân cụm, vòng đời kỹ năng\\
+\textbf{Mốc} & \code{v0.1.0} + thử với 5--10 người & \code{v0.5.0} + thử 30--50 người & \code{v1.0.0}\\
+\bottomrule
+\end{longtable}
+
+\subsection{MVP nhỏ (Tuần 1--5): bot + CV cho 4 ngành}
+\textbf{Mục tiêu:} có một bot chạy thật từ đầu đến cuối, với phạm vi đủ nhỏ để làm kỹ. Bốn ngành được chọn: \textbf{Marketing, Logistics, Thương mại điện tử, Quản trị kinh doanh}.
+
+\textbf{Sản phẩm bàn giao:}
+\begin{itemize}[nosep]
+\item Cào hằng ngày ít nhất một nguồn Việt Nam, lọc theo bốn ngành, đã khử trùng lặp và loại tin treo.
+\item Từ điển kỹ năng bốn ngành (khoảng 100 kỹ năng mỗi ngành).
+\item Bot: đăng ký, hồ sơ nhanh, nộp CV, xác nhận kỹ năng, \code{/goi\_y}, phản hồi, \code{/xoa\_du\_lieu}.
+\item Bộ gợi ý baseline và bộ đánh giá đầu tiên.
+\end{itemize}
+
+\textbf{Tiêu chí nghiệm thu:}
+\begin{itemize}[nosep]
+\item Người dùng mới đi trọn hành trình (đăng ký đến gợi ý) trong dưới 3 phút; xử lý CV có lớp văn bản dưới 15 giây (mục tiêu, chỉnh sau khi đo).
+\item File CV bị xóa 100\% sau xử lý (có test tự động); log không chứa nội dung CV.
+\item Precision@5 và nDCG@5 của baseline tốt hơn xếp hạng ngẫu nhiên trên tập đánh giá, báo cáo kèm khoảng tin cậy.
+\item Cào hằng ngày chạy liên tục tối thiểu 7 ngày mà không cần can thiệp tay.
+\item 5--10 người dùng thật thử và có phản hồi được ghi lại.
+\end{itemize}
+
+\subsection{MVP lớn (Tuần 6--9): mọi ngành phổ thông}
+\textbf{Mục tiêu:} mở rộng độ phủ từ bốn ngành sang các ngành phổ thông, nâng chất lượng gợi ý và thêm radar thị trường.
+
+\textbf{Các ngành đề xuất} (cần chủ dự án xác nhận): Marketing; Logistics và chuỗi cung ứng; Thương mại điện tử; Quản trị kinh doanh; Kinh doanh và bán hàng; Kế toán, kiểm toán, tài chính, ngân hàng; Nhân sự và hành chính văn phòng; Chăm sóc khách hàng; Công nghệ thông tin và dữ liệu; Sản xuất và kỹ thuật; Du lịch, nhà hàng, khách sạn; Giáo dục và đào tạo.
+
+\textbf{Sản phẩm bàn giao:} thêm nguồn và ngành mới; từ điển mở rộng; gợi ý lai kỹ năng và ngữ nghĩa; CV tiếng Anh và tiếng Việt; thông báo hằng ngày (người dùng tự bật); dashboard radar với Mention Rate, khoảng tin cậy Wilson và phân vị lương.
+
+\textbf{Tiêu chí nghiệm thu:}
+\begin{itemize}[nosep]
+\item Bộ gợi ý lai thắng baseline trên tập giữ kín (nDCG@10, Precision@5), nếu không thắng thì giữ baseline và ghi rõ kết quả.
+\item Tập đánh giá mở rộng: tối thiểu 250 tin và 60 CV (CV do nhóm viết hoặc tình nguyện viên đồng ý).
+\item Chịu được 50 người dùng giả lập đồng thời; thông báo hằng ngày không gửi trùng.
+\item Hoàn tất rà soát quyền riêng tư (mục 3.9) trước khi mở cho người ngoài nhóm thử.
+\item Nhóm lương chỉ hiển thị khi có từ 30 tin có lương công bố; luôn hiển thị tỷ lệ công bố lương.
+\end{itemize}
+
+\subsection{Nâng cao (Tuần 10--12): chiều sâu mô hình và phân tích}
+\textbf{Mục tiêu:} các thành phần làm tăng giá trị khoa học và tính nghề nghiệp của dự án. Đây là phần \emph{có thể cắt} nếu hai giai đoạn trước trễ.
+
+\textbf{Gồm:} NER Transformer cho kỹ năng tiếng Việt (phải thắng từ điển trên tập giữ kín, nếu không thì báo cáo kết quả âm); gom biến thể kỹ năng bằng embedding; phân cụm mảng chuyên môn (PPMI + Leiden, UMAP + HDBSCAN); vòng đời kỹ năng (Theil-Sen, Mann-Kendall, hiệu chỉnh Benjamini--Hochberg); lệnh \code{/nang\_cap} gợi ý kỹ năng cầu nối; \code{FastAPI} và \code{Docker}; tùy chọn giải thích bằng mô hình cục bộ và OCR cho CV quét.
+
+\begin{warnbox}[Giới hạn của phần xu hướng]
+Dữ liệu Việt Nam được cào từ ngày bắt đầu, nên đến Tuần 12 mới có khoảng 8--10 tuần. Kiểm định xu hướng cần nhiều điểm thời gian: vòng đời kỹ năng ở giai đoạn này chỉ là \emph{thử nghiệm phương pháp} trên chuỗi ngắn theo tuần, không phải kết luận về thị trường. Báo cáo cuối phải nêu rõ.
+\end{warnbox}
+
+% ------------------------------------------------------------------ 5
+\section{Nhiệm vụ và phân công}
+
+Hai vai trò: \textbf{DA} (Phạm Nguyễn Thanh Sơn, Data Engineer): nguồn dữ liệu, cào, làm sạch, kho dữ liệu, thống kê và dashboard. \textbf{ML} (Hồ Văn Lực, ML+QA): đọc CV, trích xuất kỹ năng, gợi ý, bot, kiểm thử, đánh giá. Cột \emph{Cỡ}: S $\le$ 0,5 ngày, M $\le$ 2 ngày, L $\le$ 4 ngày (lớn hơn thì tách). \emph{Ưu tiên}: M = Must, S = Should, C = Could.
+
+\newcommand{\phasehead}[2]{\midrule\multicolumn{6}{@{}l}{\rule{0pt}{3.2ex}\phase{#1}{#2}}\\\midrule}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{8.6cm}>{\centering\arraybackslash}p{0.9cm}>{\centering\arraybackslash}p{1.2cm}>{\centering\arraybackslash}p{0.7cm}>{\centering\arraybackslash}p{0.7cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Nhiệm vụ và tiêu chí hoàn thành} & \textbf{Ai} & \textbf{Tuần} & \textbf{Cỡ} & \textbf{Ưu}\\
+\endhead
+\phasehead{p1}{MVP NHỎ}
+P1-01 & \textbf{Kiểm kê nguồn tuyển dụng Việt Nam.} Với mỗi trang: \code{robots.txt}, điều khoản, cấu trúc, mức chống cào, khả năng cào hằng ngày. \emph{Xong khi} \code{docs/data\_inventory.md} có kết luận dùng hoặc loại cho từng nguồn. & DA & 1 & M & M\\
+P1-02 & \textbf{Khung bot Telegram.} Tạo bot, long polling, \code{/start}, \code{/help}, token trong \code{.env}. \emph{Xong khi} bot trả lời trên máy phát triển và có test cho bộ xử lý lệnh. & ML & 1 & M & M\\
+P1-03 & \textbf{Hợp đồng dữ liệu mới.} Mở rộng \code{schemas.py} và \code{data\_contract.md} cho \code{jobs}, \code{user\_skills}, \code{recommendations}. \emph{Xong khi} test schema xanh. & ML & 1 & S & M\\
+P1-04 & \textbf{Cổng G0 cập nhật.} Chốt nguồn, bốn ngành, định dạng ngành, cách lập lịch. \emph{Xong khi} ghi vào \code{docs/decisions.md}. & Cả hai & 1 & S & M\\
+P1-05 & \textbf{Bộ cào nguồn Việt Nam đầu tiên.} Giãn cách $\ge$ 2,5 s, lưu \code{first\_seen/last\_seen}, chỉ trường công khai, lọc bốn ngành. \emph{Xong khi} lấy được $\ge$ 500 tin, chạy lại không tạo bản ghi trùng. & DA & 2--3 & L & M\\
+P1-06 & \textbf{Lịch cào hằng ngày.} Cron hoặc \code{systemd timer}, ghi log, báo lỗi, chạy lại an toàn. \emph{Xong khi} chạy 7 ngày liên tục không can thiệp. & DA & 2 & S & M\\
+P1-07 & \textbf{Từ điển kỹ năng 4 ngành.} Tên chuẩn, biến thể Việt/Anh, viết tắt, khoảng 100 mục mỗi ngành. \emph{Xong khi} người duyệt chốt và test khớp xanh. & ML & 2 & M & M\\
+P1-08 & \textbf{Làm sạch dữ liệu.} Chuẩn hóa Unicode, khử trùng MinHash, loại tin rỗng, đánh dấu tin hết hạn/treo. \emph{Xong khi} các test QA-INGEST xanh. & DA & 3 & M & M\\
+P1-09 & \textbf{Bộ đọc lương tiếng Việt.} ``15--25 triệu'', ``Thỏa thuận'', ``Up to \$1.500'', VND/USD. \emph{Xong khi} các test QA-SAL xanh; không điền lương thiếu. & DA & 3 & M & M\\
+P1-10 & \textbf{Tách vùng tin tuyển dụng.} Mô tả, yêu cầu, quyền lợi, giữ vị trí ký tự gốc. \emph{Xong khi} test offset xanh (kể cả ký tự đặc biệt). & ML & 3 & M & M\\
+P1-11 & \textbf{Bộ đọc CV.} PDF/DOCX qua Telegram, giới hạn dung lượng, trích kỹ năng/năm kinh nghiệm/vị trí, xóa file. \emph{Xong khi} test chứng minh file đã bị xóa và PDF ảnh quét báo lỗi thân thiện. & ML & 3--4 & L & M\\
+P1-12 & \textbf{Bộ gợi ý baseline.} Lọc cứng + BM25/TF-IDF + khớp kỹ năng trọng số IDF; giải thích kỹ năng khớp/thiếu. \emph{Xong khi} có điểm và lý do cho mọi gợi ý. & ML & 4 & L & M\\
+P1-13 & \textbf{Luồng hội thoại bot.} Đăng ký, hồ sơ nhanh, xác nhận kỹ năng, \code{/goi\_y}, nút Xem/Lưu/Không hợp, \code{/xoa\_du\_lieu}. \emph{Xong khi} đi hết hành trình bằng test tự động. & ML & 4 & M & M\\
+P1-14 & \textbf{Kho dữ liệu.} SQLite cho người dùng và gợi ý, Parquet + DuckDB cho tin, kiểm \code{Pandera}. \emph{Xong khi} \code{make all} dựng lại được từ bronze. & DA & 4 & M & M\\
+P1-15 & \textbf{Tập đánh giá.} $\ge$ 100 tin và 30 CV (tự viết, ẩn danh), gán mức phù hợp 0--2; hệ số $\kappa$ giữa hai người gán. \emph{Xong khi} $\kappa \ge 0{,}6$ hoặc đã sửa hướng dẫn gán nhãn. & Cả hai & 4--5 & L & M\\
+P1-16 & \textbf{Đánh giá baseline và kiểm thử quyền riêng tư.} Precision@5, nDCG@5, so với ngẫu nhiên. \emph{Xong khi} báo cáo có khoảng tin cậy. & ML & 5 & M & M\\
+P1-17 & \textbf{Dashboard vệ sinh dữ liệu} (số tin/ngày, trùng, tin treo). \emph{Xong khi} Streamlit chạy từ \code{gold/}. & DA & 5 & S & S\\
+P1-18 & \textbf{Thử với 5--10 người dùng thật.} Thu phản hồi, tag \code{v0.1.0}. \emph{Xong khi} có biên bản phản hồi. & Cả hai & 5 & S & M\\
+\phasehead{p2}{MVP LỚN}
+P2-01 & \textbf{Thêm nguồn và ngành.} Thêm nguồn cho CNTT và ngành mới, thống nhất danh mục ngành. \emph{Xong khi} mỗi ngành có tin hằng ngày. & DA & 6 & M & M\\
+P2-02 & \textbf{Mở rộng từ điển.} Khai thác cụm từ từ tin của ngành mới, người duyệt giữ lại. \emph{Xong khi} mỗi ngành mới $\ge$ 100 kỹ năng. & ML & 6--7 & L & M\\
+P2-03 & \textbf{Gợi ý lai.} \code{bge-m3} cho CV và tin, chỉ mục vector, kết hợp điểm, chỉnh trọng số trên tập dev. \emph{Xong khi} so với baseline trên tập giữ kín. & ML & 7 & L & M\\
+P2-04 & \textbf{CV Anh/Việt và cập nhật CV.} Trích học vấn, ngoại ngữ; \code{/capnhat\_cv}. \emph{Xong khi} test cho cả hai ngôn ngữ xanh. & ML & 7 & M & M\\
+P2-05 & \textbf{Pipeline hằng ngày end-to-end} với cập nhật chỉ mục tăng dần và giám sát. \emph{Xong khi} có báo cáo ngày (tin mới, lỗi). & DA & 7 & M & M\\
+P2-06 & \textbf{Thông báo hằng ngày.} Người dùng tự bật (\code{/theodoi}), không gửi trùng, giới hạn số tin, giờ yên tĩnh. \emph{Xong khi} test không gửi trùng xanh. & ML & 8 & M & M\\
+P2-07 & \textbf{Mart thống kê.} Mention Rate + Wilson theo ngành và tuần, phân vị lương $N\ge 30$, tỷ lệ công bố lương. \emph{Xong khi} test QA-TIME/QA-SAL xanh. & DA & 8 & L & M\\
+P2-08 & \textbf{Dashboard radar.} Tab kỹ năng theo ngành, tab lương, tab vệ sinh; xem được bằng chứng. \emph{Xong khi} p95 truy vấn $<$ 200 ms. & DA & 9 & M & M\\
+P2-09 & \textbf{Đánh giá lớn và kiểm thử tải.} Tập $\ge$ 250 tin, 60 CV; ablation; 50 người dùng giả lập. \emph{Xong khi} có báo cáo. & ML & 9 & M & M\\
+P2-10 & \textbf{Rà soát quyền riêng tư và pháp lý.} Danh mục kiểm tra, trang chính sách, xác minh điều khoản nguồn; tag \code{v0.5.0}. \emph{Xong khi} đạt danh mục. & Cả hai & 9 & M & M\\
+\phasehead{p3}{NÂNG CAO}
+P3-01 & \textbf{NER Transformer tiếng Việt} so với từ điển. \emph{Xong khi} có số liệu trên tập giữ kín, thắng hoặc báo cáo thất bại. & ML & 10 & L & S\\
+P3-02 & \textbf{Gom biến thể kỹ năng} bằng embedding. \emph{Xong khi} độ chính xác top-1 đo được trên tập kiểm. & ML & 10 & M & S\\
+P3-03 & \textbf{Phân cụm mảng chuyên môn} (PPMI+Leiden; UMAP+HDBSCAN) theo ngành. \emph{Xong khi} cụm có nhãn đặt tay và độ ổn định. & DA & 10--11 & M & S\\
+P3-04 & \textbf{Vòng đời kỹ năng} (Theil-Sen, Mann-Kendall, BH) trên chuỗi tuần. \emph{Xong khi} có cảnh báo giới hạn chuỗi ngắn. & DA & 11 & M & S\\
+P3-05 & \textbf{\code{/nang\_cap}: kỹ năng cầu nối} và việc ``gần đủ điều kiện''. \emph{Xong khi} 5--10 kịch bản kiểm tay. & ML & 11 & M & S\\
+P3-06 & \textbf{Giải thích bằng mô hình cục bộ} (JSON có lược đồ, chống nhiễm lệnh). & ML & 11 & M & C\\
+P3-07 & \textbf{FastAPI và Docker}, cron trong container. & ML & 12 & M & C\\
+P3-08 & \textbf{Hồi quy, benchmark, kiểm toán PII, báo cáo cuối, demo}; tag \code{v1.0.0}. & Cả hai & 12 & M & M\\
+P3-09 & \textbf{OCR cho CV quét ảnh} (tiếng Việt). & DA & 12 & M & C\\
+\bottomrule
+\end{longtable}
+
+\begin{note}[Quy trình thực hiện]
+Mỗi dòng trên bảng là một Issue trên GitHub (có Acceptance Criteria và Definition of Done), làm theo quy trình: \emph{Issue $\to$ nhánh + code $\to$ PR $\to$ \code{ci-ok} xanh $\to$ review và approve $\to$ merge}. Người này review code của người kia theo \code{CODEOWNERS}. Các Issue cũ về Adzuna và Greenhouse (thiết kế cho thị trường Global) cần đóng hoặc thay thế sau khi bảng này được chốt.
+\end{note}
+
+% ------------------------------------------------------------------ 6
+\section{Đánh giá chất lượng}
+
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+\textbf{Thành phần} & \textbf{Cách đo} & \textbf{Mục tiêu khởi đầu}\\
+\midrule
+Cào dữ liệu & Tỷ lệ ngày chạy thành công; số tin mới/ngày; tỷ lệ lỗi & $\ge$ 95\% số ngày\\
+Làm sạch & Tỷ lệ trùng và tin treo bị loại; kiểm tay mẫu & Báo cáo, kiểm tay 100 tin\\
+Lương & Test chuyển đổi chu kỳ và tiền tệ; không điền lương thiếu & Mọi ca QA-SAL xanh\\
+Trích xuất kỹ năng & Precision, Recall, F1 trên tập gán nhãn & Báo cáo kèm khoảng tin cậy\\
+Gợi ý & Precision@5, nDCG@5/10 so với ngẫu nhiên và baseline & Thắng ngẫu nhiên; lai thắng baseline\\
+Bot & Thời gian xử lý CV, độ trễ phản hồi, lỗi & p95 CV $<$ 15 s (mục tiêu)\\
+Quyền riêng tư & Test file CV bị xóa; log sạch; \code{/xoa\_du\_lieu} xóa hết & 100\%\\
+Quy trình & CI \code{ci-ok} xanh; mọi PR có approve & 100\%\\
+\bottomrule
+\end{tabularx}
+
+Các ngưỡng là \emph{giá trị khởi đầu hợp lý}, chưa hiệu chỉnh trên dữ liệu thật; chốt lại sau khi có số đo đầu tiên. Chất lượng gợi ý chưa có dữ liệu bấm chọn thật nên ban đầu phải dùng tập gán nhãn thủ công; khi có người dùng thật, tín hiệu ``Lưu'' và ``Không hợp'' bổ sung dần.
+
+% ------------------------------------------------------------------ 7
+\section{Rủi ro}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{9.4cm}@{}}
+\toprule
+\textbf{Rủi ro} & \textbf{Mức} & \textbf{Giảm thiểu}\\
+\midrule\endhead
+Trang tuyển dụng cấm cào hoặc chặn (điều khoản, captcha) & Cao & Kiểm kê ở Tuần 1; ưu tiên nguồn cho phép; giãn cách; chỉ trường công khai; có nguồn dự phòng; nếu không có nguồn hợp lệ thì dừng và hỏi lại chủ dự án\\
+Rò rỉ dữ liệu cá nhân từ CV & Cao & Tối thiểu hóa, xóa file, không ghi log nội dung, \code{/xoa\_du\_lieu}, test tự động, rà soát trước khi mở rộng\\
+Không có bộ phân loại kỹ năng tiếng Việt & Cao & Tự xây từ điển theo ngành, người duyệt; NER chỉ là nâng cấp\\
+Chất lượng gợi ý khó đo khi chưa có dữ liệu thật & Trung bình & Tập gán nhãn thủ công, đo $\kappa$, thu phản hồi từ nhóm thử\\
+Trang thay đổi giao diện làm hỏng bộ cào & Trung bình & Test cấu trúc trang, cảnh báo khi số tin giảm đột ngột, sửa nhanh\\
+Bot chỉ chạy khi máy bật & Trung bình & Chấp nhận ở giai đoạn thử; sau đó cân nhắc máy chủ miễn phí (cần xác minh)\\
+Chuỗi thời gian ngắn làm phần xu hướng thiếu ý nghĩa & Trung bình & Gắn nhãn thử nghiệm phương pháp; chỉ kết luận khi đủ điểm\\
+Khối lượng lớn cho hai người trong 12 tuần & Cao & Giai đoạn Nâng cao có thể cắt; Priority Must/Should/Could; giai đoạn trước không bao giờ bị hỏng\\
+Hạn chế mô hình trên GPU 6 GiB & Thấp & \code{bge-m3} fp16 hoặc CPU; huấn luyện nặng trên Kaggle/Colab\\
+\bottomrule
+\end{longtable}
+
+\textbf{Thứ tự cắt giảm khi trễ:} (1) OCR, giải thích bằng mô hình ngôn ngữ, FastAPI/Docker; (2) \code{/nang\_cap}; (3) phân cụm và vòng đời kỹ năng; (4) NER Transformer; (5) thông báo hằng ngày. \textbf{Không cắt:} xóa dữ liệu CV, khử trùng lặp, quy tắc lương, bằng chứng truy ngược, tập đánh giá, CI.
+
+% ------------------------------------------------------------------ 8
+\section{Giả định và điểm cần xác nhận}
+
+\begin{enumerate}
+\item \textbf{Danh sách ngành của MVP lớn} (mục 4.2) là đề xuất của tài liệu; cần chủ dự án chốt.
+\item \textbf{Nguồn tuyển dụng cụ thể:} chưa chọn. Nội dung \code{robots.txt}, điều khoản của từng trang chưa được kiểm tra; kế hoạch giả định ít nhất một trang cho phép lấy dữ liệu công khai ở mức độ đủ dùng.
+\item \textbf{``Apply''} hiểu là bot đưa đường dẫn tới tin gốc để người dùng tự ứng tuyển; bot không tự nộp đơn. Nếu muốn khác, cần bàn lại về pháp lý và kỹ thuật.
+\item \textbf{Quy định pháp lý} về dữ liệu cá nhân và về việc cào dữ liệu chưa được xác minh với văn bản chính thức hay chuyên gia pháp lý.
+\item \textbf{ESCO bản tiếng Việt:} giả định không có; cần kiểm tra ở Tuần 1.
+\item \textbf{Mô hình tiếng Việt} (PhoBERT hoặc tương đương) và mức độ hỗ trợ tiếng Việt của \code{bge-m3} chưa được đo trên dữ liệu của dự án.
+\item \textbf{Lịch:} Tuần 1 là tuần bắt đầu thực hiện theo kế hoạch này; chưa gắn ngày tháng cụ thể và chưa tính phần việc đã làm cho phạm vi Global trước đó.
+\item \textbf{Công suất:} giả định mỗi người 15--20 giờ mỗi tuần.
+\item Các ngưỡng số trong tài liệu (độ trễ, $\kappa$, $N\ge 30$, hệ số lọc) là giá trị khởi đầu, chưa hiệu chỉnh.
+\end{enumerate}
+
+% ------------------------------------------------------------------ Phụ lục
+\appendix
+\newpage
+\section{Lệnh của bot}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.4cm}@{}}
+\toprule
+\textbf{Lệnh} & \textbf{Chức năng} & \textbf{Giai đoạn}\\
+\midrule
+\code{/start} & Giới thiệu, hiển thị chính sách, xin đồng ý, bắt đầu hồ sơ & MVP nhỏ\\
+\code{/help} & Danh sách lệnh & MVP nhỏ\\
+\code{/goi\_y} & 5 việc phù hợp nhất kèm lý do và nút mở tin gốc & MVP nhỏ\\
+\code{/xoa\_du\_lieu} & Xóa toàn bộ hồ sơ và lịch sử gợi ý & MVP nhỏ\\
+\code{/capnhat\_cv} & Gửi CV mới thay hồ sơ kỹ năng & MVP lớn\\
+\code{/theodoi}, \code{/dung} & Bật hoặc tắt thông báo tin mới hằng ngày & MVP lớn\\
+\code{/nang\_cap} & Kỹ năng cầu nối và việc gần đủ điều kiện & Nâng cao\\
+\bottomrule
+\end{tabularx}
+
+\section{Cấu trúc mã nguồn dự kiến}
+Chỉ tạo thư mục khi có tệp đầu tiên của giai đoạn đó.
+\begin{tcolorbox}[colback=black!3,colframe=rule,boxrule=0.4pt,arc=2pt,left=6pt,top=4pt,bottom=4pt]
+\begin{verbatim}
+src/skillradar/
+  ports/        schemas.py, interfaces.py
+  ingestion/    nguồn VN, lịch cào hằng ngày
+  hygiene/      dedup, ghost, salary_parser
+  nlp/          section_splitter, từ điển kỹ năng, polarity
+  cv/           trích văn bản CV, trích kỹ năng, xóa file     [mới]
+  matching/     lọc cứng, BM25, embedding, xếp hạng            [mới]
+  bot/          handlers, hội thoại, lịch gửi, SQLite          [mới]
+  analytics/    Mention Rate, lương, vòng đời
+app/            dashboard Streamlit
+\end{verbatim}
+\end{tcolorbox}
+
+\end{document}

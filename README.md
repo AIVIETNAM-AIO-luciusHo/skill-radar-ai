@@ -97,6 +97,7 @@ Quy trình chuẩn, không ngoại lệ: **Issue → nhánh + code → PR → `c
 ## Tài liệu
 
 - [Báo cáo kỹ thuật & thiết kế hệ thống v3.0](docs/technical-report.md): bài toán, dữ liệu, kiến trúc, toán học, kế hoạch 12 tuần.
+- [Tài liệu dự án (PDF)](docs/project-overview.pdf): đề tài, thiết kế hệ thống, nhiệm vụ và 3 giai đoạn của bot Telegram gợi ý việc làm theo CV (nguồn LaTeX: `docs/project-overview.tex`, dựng bằng `xelatex`).
 - [Sổ quyết định kiến trúc](docs/decisions.md)
 - Bài báo nền: ESCO, Leiden, UMAP, DuckDB, trích xuất kỹ năng từ tin tuyển dụng (trong `my-docs/context/`).
 
